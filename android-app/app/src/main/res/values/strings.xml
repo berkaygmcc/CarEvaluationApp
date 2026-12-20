@@ -1,0 +1,42 @@
+<resources>
+    <string name="app_name">CarEvalutionApp</string>
+
+    <string-array name="buying_options">
+        <item>vhigh</item>
+        <item>high</item>
+        <item>med</item>
+        <item>low</item>
+    </string-array>
+
+    <string-array name="maint_options">
+        <item>vhigh</item>
+        <item>high</item>
+        <item>med</item>
+        <item>low</item>
+    </string-array>
+
+    <string-array name="doors_options">
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5more</item>
+    </string-array>
+
+    <string-array name="persons_options">
+        <item>2</item>
+        <item>4</item>
+        <item>more</item>
+    </string-array>
+
+    <string-array name="lug_boot_options">
+        <item>small</item>
+        <item>med</item>
+        <item>big</item>
+    </string-array>
+
+    <string-array name="safety_options">
+        <item>low</item>
+        <item>med</item>
+        <item>high</item>
+    </string-array>
+</resources>

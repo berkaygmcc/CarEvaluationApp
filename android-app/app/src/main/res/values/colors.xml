@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#F2F5F9</color>
+    <color name="navy">#172B4D</color>
+    <color name="primary_dark">#12817D</color>
+    <color name="white">#FFFFFF</color>
+    <color name="text_dark">#263449</color>
+    <color name="text_gray">#718096</color>
+    <color name="border">#DCE3EC</color>
+    <color name="result_background">#EAF7F6</color>
+    <color name="sky_blue">#5399d6</color>
+</resources>
