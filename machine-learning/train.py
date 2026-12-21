@@ -1,5 +1,6 @@
 import pandas as pd
 import joblib
+import time
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.pipeline import Pipeline
@@ -136,60 +137,51 @@ scoring = ["accuracy", "precision_macro", "recall_macro", "f1_macro"]
 # Hyperparameter Tuning
 
 # Decision Tree Tuning
-decision_tree_params = {
-    "model__max_depth": [None, 5, 10, 15, 20],
-    "model__min_samples_split": [2, 5, 10]
-}
+decision_tree_params = { "model__max_depth": [None, 5, 10, 15, 20], "model__min_samples_split": [2, 5, 10]}
 
-decision_tree_search = GridSearchCV(
-    decision_tree,
-    decision_tree_params,
-    cv=cross_validation,
-    scoring="f1_macro"
-)
+decision_tree_search = GridSearchCV( decision_tree, decision_tree_params, cv=cross_validation, scoring="f1_macro")
+
+start_time = time.perf_counter()
 
 decision_tree_search.fit(x_train, y_train)
+
+decision_tree_time = time.perf_counter() - start_time
+
+print("Decision Tree GridSearchCV Time:", round(decision_tree_time, 2), "seconds")
 
 print("\nDECISION TREE TUNING")
 print("Best Parameters:", decision_tree_search.best_params_)
 print("Best Macro F1:", decision_tree_search.best_score_)
 
-# Random Forest Tuninig
-random_forest_params = {
-    "model__n_estimators": [100, 200],
-    "model__max_depth": [None, 10, 20],
-    "model__min_samples_split": [2, 5]
-}
+# Random Forest Tuning
+random_forest_params = {"model__n_estimators": [100, 200], "model__max_depth": [None, 10, 20], "model__min_samples_split": [2, 5]}
 
-random_forest_search = GridSearchCV(
-    random_forest,
-    random_forest_params,
-    cv=cross_validation,
-    scoring="f1_macro",
-    n_jobs=-1
-)
+random_forest_search = GridSearchCV(random_forest,random_forest_params, cv=cross_validation, scoring="f1_macro")
+
+start_time = time.perf_counter()
 
 random_forest_search.fit(x_train, y_train)
+
+random_forest_time = time.perf_counter() - start_time
+
+print("Random Forest GridSearchCV Time:", round(random_forest_time, 2), "seconds")
 
 print("\nRANDOM FOREST TUNING")
 print("Best Parameters:", random_forest_search.best_params_)
 print("Best Macro F1:", random_forest_search.best_score_)
 
 # KNN Tuning
-knn_params = {
-    "model__n_neighbors": [3, 5, 7, 9, 11],
-    "model__weights": ["uniform", "distance"]
-}
+knn_params = {"model__n_neighbors": [3, 5, 7, 9, 11], "model__weights": ["uniform", "distance"]}
 
-knn_search = GridSearchCV(
-    knn,
-    knn_params,
-    cv=cross_validation,
-    scoring="f1_macro",
-    n_jobs=-1
-)
+knn_search = GridSearchCV(knn, knn_params, cv=cross_validation, scoring="f1_macro",)
+
+start_time = time.perf_counter()
 
 knn_search.fit(x_train, y_train)
+
+knn_time = time.perf_counter() - start_time
+
+print("KNN GridSearchCV Time:", round(knn_time, 2), "seconds")
 
 
 print("\nKNN TUNING")
@@ -263,19 +255,19 @@ print("F1 Std:", knn_scores["test_f1_macro"].std())
 # Baseline Model
 dummy_model = DummyClassifier(strategy="most_frequent")
 
-dummy_scores = cross_validate(
-    dummy_model,
-    x_train,
-    y_train,
-    cv=cross_validation,
-    scoring=scoring
-)
+dummy_scores = cross_validate(dummy_model, x_train, y_train, cv=cross_validation, scoring=scoring, return_train_score=True)
 
-print("\nBASELINE MODEL")
-print("Accuracy:", dummy_scores["test_accuracy"].mean())
-print("Precision:", dummy_scores["test_precision_macro"].mean())
-print("Recall:", dummy_scores["test_recall_macro"].mean())
-print("F1-Score:", dummy_scores["test_f1_macro"].mean())
+print("\nDUMMY BASELINE CROSS VALIDATION")
+
+print("Training Accuracy:", dummy_scores["train_accuracy"].mean())
+print("Validation Accuracy:", dummy_scores["test_accuracy"].mean())
+print("Training F1-Score:", dummy_scores["train_f1_macro"].mean())
+print("Validation F1-Score:", dummy_scores["test_f1_macro"].mean())
+print("Accuracy Std:", dummy_scores["test_accuracy"].std())
+print("Precision Std:", dummy_scores["test_precision_macro"].std())
+print("Recall Std:", dummy_scores["test_recall_macro"].std())
+print("F1 Std:", dummy_scores["test_f1_macro"].std())
+
 
 
 # Final Test Evaluation
@@ -331,6 +323,8 @@ plt.ylabel("Actual Label")
 
 plt.tight_layout()
 
+plt.show();
+
 
 # Random Forest Confusion Matrix
 cm = confusion_matrix(y_test, random_forest_predictions, labels=random_forest.classes_)
@@ -345,8 +339,10 @@ plt.ylabel("Actual Label")
 
 plt.tight_layout()
 
+plt.show();
 
-# KNN Consufion Matrix
+
+# KNN Confusion Matrix
 cm = confusion_matrix(y_test, knn_predictions, labels=knn.classes_)
 
 display = ConfusionMatrixDisplay(confusion_matrix=cm, display_labels=knn.classes_)
@@ -359,10 +355,12 @@ plt.ylabel("Actual Label")
 
 plt.tight_layout()
 
+plt.show();
+
 
 # ROC Curve
 
-# Descision Tree ROC Curve
+# Decision Tree ROC Curve
 y_test_binarized = label_binarize(y_test, classes=decision_tree.classes_)
 
 
@@ -388,6 +386,8 @@ plt.legend()
 plt.grid()
 
 plt.tight_layout()
+
+plt.show();
 
 
 # Random Forest ROC Curve
@@ -417,6 +417,8 @@ plt.grid()
 
 plt.tight_layout()
 
+plt.show();
+
 
 # KNN ROC Curve
 y_test_binarized = label_binarize(y_test, classes=knn.classes_)
@@ -445,11 +447,18 @@ plt.grid()
 
 plt.tight_layout()
 
+plt.show();
 
 
+ 
 # PR Curve
 
 # Decision Tree PR Curve
+y_test_binarized = label_binarize(y_test, classes=decision_tree.classes_)
+y_test_probabilities = decision_tree.predict_proba(x_test)
+
+plt.figure(figsize=(8, 6))
+
 for i, class_name in enumerate(decision_tree.classes_):
 
     precision, recall, thresholds = precision_recall_curve(y_test_binarized[:, i], y_test_probabilities[:, i])
@@ -470,8 +479,15 @@ plt.grid()
 
 plt.tight_layout()
 
+plt.show();
+
 
 # Random Forest PR Curve
+y_test_binarized = label_binarize(y_test, classes=random_forest.classes_)
+y_test_probabilities = random_forest.predict_proba(x_test)
+
+plt.figure(figsize=(8, 6))
+
 for i, class_name in enumerate(random_forest.classes_):
 
     precision, recall, thresholds = precision_recall_curve(y_test_binarized[:, i], y_test_probabilities[:, i])
@@ -492,8 +508,15 @@ plt.grid()
 
 plt.tight_layout()
 
+plt.show();
+
 
 # KNN PR Curve
+y_test_binarized = label_binarize(y_test, classes=knn.classes_)
+y_test_probabilities = knn.predict_proba(x_test)
+
+plt.figure(figsize=(8, 6))
+
 for i, class_name in enumerate(knn.classes_):
 
     precision, recall, thresholds = precision_recall_curve(y_test_binarized[:, i], y_test_probabilities[:, i])
@@ -512,7 +535,10 @@ plt.ylabel("Precision")
 plt.legend()
 plt.grid()
 
+
 plt.tight_layout()
+
+plt.show();
 
 
 # Error Analysis - Class Based

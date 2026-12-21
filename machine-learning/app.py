@@ -26,14 +26,13 @@ allowed_values = {
     "safety": ["low", "med", "high"]
     }
 
-@app.route("/", methods=["GET"])
-def home():
-    return "CarValution API is running!"
-
 @app.route("/predict", methods=["POST"])
 def predict():
 
     input_data = request.get_json(silent=True)
+
+    if not isinstance(input_data, dict):
+        return jsonify({"error": "Invalid or missing JSON payload"}), 400
 
     for feature in features:
         if feature not in input_data:

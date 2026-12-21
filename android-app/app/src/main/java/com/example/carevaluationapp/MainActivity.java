@@ -130,6 +130,7 @@ public class MainActivity extends AppCompatActivity {
             HttpURLConnection connection = null;
 
             try{
+                long startTime = System.nanoTime();
                 URL url = new URL(API_URL);
 
                 connection = (HttpURLConnection) url.openConnection();
@@ -168,7 +169,12 @@ public class MainActivity extends AppCompatActivity {
                     response.append(line);
                 }
 
+
                 reader.close();
+
+                long elapsedTime = (System.nanoTime() - startTime) / 1_000_000;
+
+                Log.d("API_TIME", "Request-response time: " + elapsedTime + " ms");
 
                 if(responseCode == 200){
                     JSONObject result = new JSONObject(response.toString());
